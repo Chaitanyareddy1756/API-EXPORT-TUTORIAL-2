@@ -1,0 +1,667 @@
+{% extends "base.html" %}
+
+
+{% block content %}
+
+
+<!-- =====================================================
+     HEADER
+===================================================== -->
+
+<section class="main-header">
+
+    <div class="brand-section">
+
+        <div class="brand-logo">
+            SB
+        </div>
+
+
+        <div class="brand-text">
+
+            <h1>
+                Singing Bowl Export Desk
+            </h1>
+
+            <p>
+                Find real business emails, manage buyer leads,
+                and send focused catalog outreach from one
+                clean dashboard.
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <div class="header-actions">
+
+        <a
+            href="{{ url_for('export_leads') }}"
+            class="export-btn"
+        >
+            Export CSV
+        </a>
+
+
+        <form
+            action="{{ url_for('reset_database') }}"
+            method="POST"
+            onsubmit="return confirm(
+                'Are you sure you want to reset the database?'
+            );"
+        >
+
+            <button
+                type="submit"
+                class="reset-btn"
+            >
+                Reset Database
+            </button>
+
+        </form>
+
+    </div>
+
+</section>
+
+
+
+<!-- =====================================================
+     STATISTICS
+===================================================== -->
+
+<section class="stats-grid">
+
+
+    <div class="stat-card">
+
+        <div class="stat-title">
+            TOTAL LEADS
+        </div>
+
+        <div class="stat-number">
+            {{ stats.total }}
+        </div>
+
+    </div>
+
+
+    <div class="stat-card">
+
+        <div class="stat-title">
+            CONTACTED
+        </div>
+
+        <div class="stat-number">
+            {{ stats.contacted }}
+        </div>
+
+    </div>
+
+
+    <div class="stat-card">
+
+        <div class="stat-title">
+            EMAILS SENT
+        </div>
+
+        <div class="stat-number">
+            {{ stats.sent }}
+        </div>
+
+    </div>
+
+
+    <div class="stat-card">
+
+        <div class="stat-title">
+            FAILED
+        </div>
+
+        <div class="stat-number">
+            {{ stats.failed }}
+        </div>
+
+    </div>
+
+</section>
+
+
+
+<!-- =====================================================
+     CONNECTION
+===================================================== -->
+
+<section class="connection-grid">
+
+
+    <div class="connection-card">
+
+        <div class="connection-title">
+            SEARCH API
+        </div>
+
+
+        {% if search_connected %}
+
+            <div class="connection-status">
+                Connected
+            </div>
+
+            <div class="connection-detail">
+                SERPAPI
+            </div>
+
+        {% else %}
+
+            <div class="connection-status demo">
+                Demo Mode
+            </div>
+
+            <div class="connection-detail">
+                Search API not configured
+            </div>
+
+        {% endif %}
+
+    </div>
+
+
+
+    <div class="connection-card">
+
+        <div class="connection-title">
+            SEND MAIL
+        </div>
+
+
+        {% if smtp_connected %}
+
+            <div class="connection-status">
+                Connected
+            </div>
+
+            <div class="connection-detail">
+                Gmail SMTP
+            </div>
+
+        {% else %}
+
+            <div class="connection-status demo">
+                Not Connected
+            </div>
+
+            <div class="connection-detail">
+                Gmail SMTP not configured
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+
+
+<!-- =====================================================
+     SEARCH
+===================================================== -->
+
+<section class="dashboard-card">
+
+    <div class="section-heading">
+        SEARCH KEYWORDS
+    </div>
+
+
+    <form
+        action="{{ url_for('search_leads') }}"
+        method="POST"
+    >
+
+
+        <div class="search-main-row">
+
+
+            <div class="field">
+
+                <label>
+                    SEARCH KEYWORDS
+                </label>
+
+                <input
+                    type="text"
+                    name="keyword"
+                    value="singing bowls wholesale"
+                    placeholder="singing bowls wholesale"
+                    required
+                >
+
+            </div>
+
+
+            <div class="field">
+
+                <label>
+                    COUNTRIES
+                </label>
+
+                <input
+                    type="text"
+                    name="countries"
+                    value="USA, UK"
+                    placeholder="USA, UK"
+                >
+
+            </div>
+
+        </div>
+
+
+
+        <div class="search-bottom-row">
+
+
+            <div class="field">
+
+                <label>
+                    LIMIT
+                </label>
+
+                <input
+                    type="number"
+                    name="limit"
+                    value="5"
+                    min="1"
+                    max="50"
+                >
+
+            </div>
+
+
+            <div class="field">
+
+                <label>
+                    SEED URLS
+                </label>
+
+                <input
+                    type="text"
+                    name="seed_urls"
+                    placeholder="https://example.com/contact, https://example.org"
+                >
+
+            </div>
+
+        </div>
+
+
+
+        <button
+            type="submit"
+            class="search-button"
+        >
+            Search Leads
+        </button>
+
+
+    </form>
+
+</section>
+
+
+
+<!-- =====================================================
+     CATALOG
+===================================================== -->
+
+<section class="dashboard-card">
+
+    <div class="section-heading">
+        CATALOG PDF
+    </div>
+
+
+    {% if catalog_file %}
+
+        <div class="catalog-uploaded">
+
+            <div>
+
+                <strong>
+                    Uploaded
+                </strong>
+
+                <p>
+                    catalog.pdf
+                </p>
+
+            </div>
+
+
+            <a
+                href="{{ url_for(
+                    'uploaded_file',
+                    filename=catalog_file
+                ) }}"
+                target="_blank"
+            >
+                View PDF
+            </a>
+
+        </div>
+
+    {% else %}
+
+        <div class="catalog-row">
+
+            <div>
+
+                <h3>
+                    Upload your product catalog
+                </h3>
+
+                <p>
+                    Upload a PDF to attach it to your campaign emails.
+                </p>
+
+            </div>
+
+
+            <form
+                action="{{ url_for('upload_catalog') }}"
+                method="POST"
+                enctype="multipart/form-data"
+                class="catalog-form"
+            >
+
+                <input
+                    type="file"
+                    name="catalog"
+                    accept=".pdf"
+                    required
+                >
+
+
+                <button
+                    type="submit"
+                    class="upload-button"
+                >
+                    Upload PDF
+                </button>
+
+            </form>
+
+        </div>
+
+    {% endif %}
+
+</section>
+
+
+
+<!-- =====================================================
+     EMAIL CAMPAIGN
+===================================================== -->
+
+<section class="dashboard-card">
+
+    <div class="section-heading">
+        EMAIL CAMPAIGN
+    </div>
+
+
+    <form
+        action="{{ url_for('send_bulk_email') }}"
+        method="POST"
+    >
+
+
+        <div class="field">
+
+            <label>
+                EMAIL SUBJECT
+            </label>
+
+            <input
+                type="text"
+                name="subject"
+                value="Handcrafted Singing Bowl Export Catalog"
+                required
+            >
+
+        </div>
+
+
+        <div class="field email-template-field">
+
+            <label>
+                HTML EMAIL TEMPLATE
+            </label>
+
+            <textarea
+                name="html_template"
+                rows="12"
+                required
+            ><p>Hello {ownerName},</p>
+
+<p>
+We are pleased to introduce our handcrafted
+singing bowl collection.
+</p>
+
+<p>
+Our products are suitable for wellness stores,
+meditation centers and spiritual shops.
+</p>
+
+<p>
+Please find our latest catalog attached.
+</p>
+
+<p>
+Business: {businessName}
+</p>
+
+<p>
+WhatsApp: {whatsappNumber}
+</p>
+
+<p>
+<a href="{unsubscribeUrl}">
+Unsubscribe
+</a>
+</p></textarea>
+
+        </div>
+
+
+        <button
+            type="submit"
+            class="send-button"
+        >
+            Send Bulk Email
+        </button>
+
+    </form>
+
+</section>
+
+
+
+<!-- =====================================================
+     LEADS
+===================================================== -->
+
+<section class="dashboard-card">
+
+    <div class="leads-heading">
+
+        <div>
+
+            <h2>
+                Email Leads
+            </h2>
+
+            <p>
+                Buyer leads collected from your search.
+            </p>
+
+        </div>
+
+
+        <a
+            href="{{ url_for('export_leads') }}"
+            class="export-btn"
+        >
+            Export CSV
+        </a>
+
+    </div>
+
+
+    {% if leads %}
+
+        <div class="table-container">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>OWNER</th>
+                        <th>BUSINESS</th>
+                        <th>EMAIL</th>
+                        <th>PHONE</th>
+                        <th>COUNTRY</th>
+                        <th>SOURCE</th>
+                        <th>SCORE</th>
+                        <th>CONTACTED</th>
+                        <th>ACTION</th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    {% for lead in leads %}
+
+                    <tr>
+
+                        <td>
+                            {{ lead.owner }}
+                        </td>
+
+                        <td>
+                            {{ lead.business_name }}
+                        </td>
+
+                        <td class="email">
+                            {{ lead.email }}
+                        </td>
+
+                        <td>
+                            {{ lead.phone }}
+                        </td>
+
+                        <td>
+                            {{ lead.country }}
+                        </td>
+
+                        <td>
+                            {{ lead.source }}
+                        </td>
+
+                        <td>
+
+                            <span class="score">
+                                {{ lead.score }}
+                            </span>
+
+                        </td>
+
+                        <td>
+
+                            {% if lead.contacted %}
+
+                                <span class="contacted">
+                                    Yes
+                                </span>
+
+                            {% else %}
+
+                                <span class="not-contacted">
+                                    No
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            <form
+                                action="{{ url_for(
+                                    'send_single',
+                                    index=loop.index0
+                                ) }}"
+                                method="POST"
+                            >
+
+                                <input
+                                    type="hidden"
+                                    name="subject"
+                                    value="Handcrafted Singing Bowl Export Catalog"
+                                >
+
+                                <input
+                                    type="hidden"
+                                    name="html_template"
+                                    value="<p>Hello {ownerName},</p><p>We export handcrafted singing bowls for {businessName}.</p><p>WhatsApp: {whatsappNumber}</p>"
+                                >
+
+                                <button
+                                    type="submit"
+                                    class="small-send"
+                                >
+                                    Send
+                                </button>
+
+                            </form>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    {% else %}
+
+        <div class="empty-leads">
+
+            <h3>
+                No leads yet
+            </h3>
+
+            <p>
+                Search for businesses above to create your buyer list.
+            </p>
+
+        </div>
+
+    {% endif %}
+
+</section>
+
+
+{% endblock %}
